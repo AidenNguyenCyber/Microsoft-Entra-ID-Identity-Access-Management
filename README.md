@@ -25,7 +25,7 @@ The six workflows below form the main project. The [technical reference](docs/te
 | Continuing access | Annual review of Sales and Marketing membership | Review created with Alex Wilber as reviewer; shown as Not started |
 | Administrative privilege | Eligible Compliance Administrator access with activation requirements | Role settings configured and Miriam Graham's activation request submitted |
 
-## Navigation
+## IAM project walkthrough and reference files
 
 1. [Require MFA for an application](#1-require-mfa-for-an-application)
 2. [Restrict application access](#2-restrict-application-access)
@@ -34,11 +34,11 @@ The six workflows below form the main project. The [technical reference](docs/te
 5. [Review continuing access](#5-review-continuing-access)
 6. [Control privileged role activation](#6-control-privileged-role-activation)
 
-| Reference | Contents |
+| Supporting file | What it contains |
 | --- | --- |
-| [Technical reference](docs/technical-reference.md) | Supporting configurations, commands, troubleshooting, and review questions |
-| [Screenshot index](docs/screenshots.md) | Nine walkthrough figures and four additional captures |
-| [Managed identity script](scripts/Get-ManagedIdentityKeyVaultSecret.ps1) | Parameterized Key Vault retrieval that returns metadata without displaying the secret |
+| [SC-300 technical study guide](docs/technical-reference.md) | Related identity labs, configurations, commands, troubleshooting, and interview review questions |
+| [Screenshot index](docs/screenshots.md) | Links to all 13 screenshots, with the lab number and result shown in each image |
+| [Key Vault managed identity script](scripts/Get-ManagedIdentityKeyVaultSecret.ps1) | PowerShell example that retrieves a Key Vault secret using the VM identity without displaying its value |
 
 ## Environment and permissions
 
@@ -360,14 +360,14 @@ In Lab 11, I inspected PIM for Azure resources. The Cloud Slice environment alre
 
 The [supporting capture](assets/screenshots/lab11-azure-resource-role.webp) shows the existing assignment as Assigned and Permanent. Active describes the assignment's current use; permanent describes its duration. Eligible access permits activation under the configured conditions. Microsoft's [Azure resource PIM assignment guide](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-resource-roles-assign-roles) explains those choices.
 
-## Operational impact
+## Results and administrative relevance
 
 The project covers access at several points in its lifecycle. The Sway test demonstrated that an authenticated user could still be denied a selected application. The Windows session established a working Entra login through an Azure role. The Key Vault workflow allowed a workload to retrieve a secret using its own identity. Access reviews added scheduled ownership checks, and PIM placed conditions around requests for administrative authority.
 
 Across the services, I checked the account or principal, resource, scope, and applicable permission before testing the behavior. Those checks helped distinguish a network connection failure from a login problem and a configured policy from an enforced access decision. They also kept the Sway cleanup state, scheduled reviews, and PIM request status clear in the results.
 
-## Further reference
+## Additional SC-300 study material
 
-The [technical reference](docs/technical-reference.md) contains the supporting work on directory administration, licensing, external identities, hybrid authentication, password recovery, risk policies, Defender for Cloud Apps, application consent, access packages, and monitoring. It also retains Terms of Use and external-user lifecycle material for later study and records the Sentinel connector restriction encountered in the training environment.
+The [SC-300 technical study guide](docs/technical-reference.md) covers related labs on directory administration, licensing, external identities, hybrid authentication, password recovery, risk policies, Defender for Cloud Apps, application consent, access packages, and monitoring. It also retains Terms of Use and external-user lifecycle material for later study and records the Sentinel connector restriction encountered in the training environment.
 
 The lab context comes from the [Microsoft Learning SC-300 exercises](https://github.com/MicrosoftLearning/SC-300-Identity-and-Access-Administrator). The configurations, screenshots, and results above record this project; the Microsoft documentation links provide the product reference for a future deployment.
