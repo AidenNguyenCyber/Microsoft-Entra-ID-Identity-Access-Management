@@ -10,19 +10,19 @@ V1 | 2026-12-17
 
 Employees need access to business applications, administrators need permission to maintain them, and workloads need credentials to reach other services. Those needs change over time. An account that can sign in should still face the right application restrictions, and an administrator should be able to request additional authority for a task without holding it continuously.
 
-This project follows those access decisions through the Contoso Marketing training environment and separate Azure resource labs. I configured targeted authentication and application policies, signed in to a Windows VM with an Entra account, retrieved a Key Vault secret through a VM's managed identity, and configured access reviews and privileged role activation. The work covers both the configuration and the resulting user or workload experience.
+I worked through those access decisions in the Contoso Marketing training environment and separate Azure resource labs. I configured targeted authentication and application policies, signed in to a Windows VM with an Entra account, retrieved a Key Vault secret through a VM's managed identity, and configured access reviews and privileged role activation.
 
-The six workflows below form the main project. The [technical reference](docs/technical-reference.md) preserves the surrounding directory, guest access, hybrid identity, application permissions, and governance material for later use. Each environment retains its own accounts and resource names; these were separate lab deployments rather than one shared production tenant.
+The six workflows below form the main project. The [technical reference](docs/technical-reference.md) covers the related directory, guest access, hybrid identity, application permissions, and governance work in more detail. The labs ran in separate environments, each with its own accounts and resource names.
 
 ## Project overview
 
-| Area | Configuration | Recorded result |
+| Area | Configuration | Result |
 | --- | --- | --- |
 | Stronger authentication | Conditional Access MFA requirement for Delia Dennis and Office 365 | Policy enabled; Office opened without a new MFA prompt during the test |
 | Application restrictions | Sway blocking policy for DebraB | Baseline access confirmed, then access denied after enabling the policy |
 | Windows VM access | Entra login, an Azure VM login role, and the lab's RDP settings | `whoami` returned the Entra identity inside Windows |
 | Workload access | VM managed identity with a Key Vault access policy | Retrieved `SC300-TestSecret` from inside the VM |
-| Continuing access | Annual review of Sales and Marketing membership | Review created with Alex Wilber as reviewer; captured before it started |
+| Continuing access | Annual review of Sales and Marketing membership | Review created with Alex Wilber as reviewer; shown as Not started |
 | Administrative privilege | Eligible Compliance Administrator access with activation requirements | Role settings configured and Miriam Graham's activation request submitted |
 
 ## Navigation
@@ -85,17 +85,17 @@ In the Entra admin center, I opened **Conditional Access**, created the policy, 
 
 ![Enabled MFA policy for Delia Dennis](assets/screenshots/lab08-mfa-policy.webp)
 
-The saved summary shows one user, one resource, and the MFA requirement. It also shows **Network: Not configured** and **Locations: All trusted locations**. The exercise called for any network/location, so the captured scope needs to be checked when reproducing the policy. The screenshot does not establish an MFA requirement covering every location.
+The saved summary lists one user, one resource, and the MFA requirement, along with **Network: Not configured** and **Locations: All trusted locations**. That location display differs from the exercise's instruction to include any network/location. The scope needs another check before this policy can be treated as applying at every location.
 
 ### Sign-in result
 
-Office opened during the test without a fresh MFA prompt. That observation alone does not explain whether this policy applied or how authentication was satisfied. Entra can accept an existing MFA claim, but the sign-in record would be needed to establish the reason for this particular event.
+Office opened without a fresh MFA prompt. Entra can accept an existing MFA claim, but I did not establish why no new prompt appeared in this test. The sign-in record is needed to check whether the policy applied and how authentication was satisfied.
 
 For a repeat test, locate Delia's event in **Sign-in logs** using the application and time. Inspect **Conditional Access** for the evaluated policies, then **Authentication Details** for the method and MFA result. Check the resource, location, and client conditions against the event as well. Microsoft's [MFA reporting guidance](https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa-reporting) describes how previously satisfied claims affect interpretation.
 
 The separate per-user MFA page uses **Enabled**, **Enforced**, and **Disabled** states. A user protected by Conditional Access can still appear Disabled there. Method registration, an MFA requirement, and a new challenge are different parts of the process. The [per-user MFA documentation](https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa-userstates) explains those states.
 
-The resulting policy gives the administrator a defined user and application scope to evaluate. The operational check is the sign-in decision and authentication record, rather than the presence of a prompt on its own.
+The policy targeted Delia's Office 365 access. Its effect needs to be checked in the authentication and Conditional Access details for the relevant sign-in; the presence or absence of a prompt is only part of that check.
 
 ## 2. Restrict application access
 
@@ -118,15 +118,15 @@ After enabling the policy, I used a fresh InPrivate sign-in. DebraB authenticate
 
 ![DebraB denied access during the Sway test](assets/screenshots/lab13-sway-access-denied.webp)
 
-The denial demonstrates the distinction between establishing an identity and authorizing that identity to use an application. The account's successful sign-in did not bypass the resource restriction.
+DebraB's credentials were accepted, but the application restriction prevented access to Sway. Authentication and resource authorization produced separate results in the same sign-in.
 
 ![Sway blocking policy turned off after testing](assets/screenshots/lab13-block-policy.webp)
 
-The policy was turned off after the test. Its captured Off state records the cleanup step; it does not describe the state used to produce the denial. The [supporting baseline capture](assets/screenshots/lab13-sway-baseline.webp) preserves the accessible Sway page from before the block.
+I turned the policy off after the blocking test, which is why the policy screenshot shows Off. The [supporting baseline capture](assets/screenshots/lab13-sway-baseline.webp) shows the accessible Sway page from before the block.
 
 ### What If and session controls
 
-The same exercise used **What If** with DebraB, Sway, Windows, and Browser. This tool evaluates the supplied scenario against enabled and report-only policies. It does not perform a real sign-in or test every application dependency. Because the Sway policy had already been turned off, its later evaluation should not be expected to reproduce the earlier enabled test. See [Conditional Access What If](https://learn.microsoft.com/en-us/entra/identity/conditional-access/what-if-tool).
+The same exercise used **What If** with DebraB, Sway, Windows, and Browser. This tool evaluates the supplied scenario against enabled and report-only policies; it does not perform a real sign-in or test every application dependency. The Sway policy was already Off by this point, so the later evaluation used a different policy state from the blocking test. See [Conditional Access What If](https://learn.microsoft.com/en-us/entra/identity/conditional-access/what-if-tool).
 
 A second policy configured **Sign-in frequency** for Grady Archie and Office 365 at **30 days**, with the state set to **Report-only**. It was configured for evaluation, so it did not enforce that interval. When enforced, sign-in frequency controls reauthentication; it is not an exact timer that closes every application window. Microsoft's [report-only guidance](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only) and [session controls](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-session-lifetime) describe the distinction.
 
@@ -139,7 +139,7 @@ A second policy configured **Sign-in frequency** for Grady Archie and Office 365
 | What If lists the policy as not applicable | Inspect policy state, user and resource assignments, and the simulated conditions |
 | A saved policy produces no restriction | Check whether it is Off or Report-only, then inspect the actual sign-in event |
 
-This workflow established a working access baseline, changed one control, and repeated the sign-in. It produced a clear application denial while retaining the account's ability to authenticate.
+Testing before and after the policy change made the effect visible: DebraB could initially open Sway, then received an access denial once the block was enabled.
 
 ## 3. Sign in to a Windows VM with Entra ID
 
@@ -157,7 +157,7 @@ Lab 10 moved Windows VM access from the local administrator used for setup to an
 | Initial local administrator | `vmEntraAdmin` |
 | Entra sign-in | `AzureAD\User2-68373139@LODSPRODMSLEARNMCA.onmicrosoft.com` |
 
-The login role was already assigned in the environment. I verified the inherited assignment instead of creating a duplicate. Azure Owner or Contributor access to manage the VM does not automatically grant a guest OS login role. Microsoft documents the [VM login roles and prerequisites](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-windows).
+The environment already assigned the login role through the resource group, so I verified that inherited assignment. Azure Owner or Contributor access to manage the VM does not automatically grant a guest OS login role. Microsoft documents the [VM login roles and prerequisites](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-windows).
 
 ### Connection procedure
 
@@ -190,9 +190,9 @@ azuread\user2-68373139
 
 For a new deployment, Microsoft's supported **Use a web account to sign in to the remote computer** option provides another Entra sign-in path, using `enablerdsaadauth:i:1`. That path requires a resolvable hostname matching the Entra device and does not support an IP address in place of the hostname. Its client and host prerequisites should be checked before choosing the connection method.
 
-The portal's image-selection path differed from the instructions. I used **Virtual machines → Create → Image → See all images** to locate the Windows image. A resource-policy deployment error also required inspecting the policy details rather than assuming that the VM size was the cause.
+The portal's image-selection path differed from the instructions. I used **Virtual machines → Create → Image → See all images** to locate the Windows image. A resource-policy deployment error also required checking the policy details; the VM size alone did not establish its cause.
 
-The initial connection problem was resolved by allowing TCP 3389 from the selected source IP in the lab NSG. This fixed network reachability. The inherited role authorized guest access, and the Entra account supplied the Windows identity. Checking those layers separately prevented a network failure from being mistaken for an identity problem.
+Allowing TCP 3389 from the selected source IP in the lab NSG resolved the initial connection problem. With network access working, the inherited login role and Entra account handled authorization and authentication inside Windows. Separating these checks kept the investigation focused on the layer that was failing.
 
 The completed session used the Entra account, as shown by `whoami`. That gives administrators a way to manage VM login through centrally assigned identities and roles while keeping initial local setup separate from normal user access.
 
@@ -218,7 +218,7 @@ Enabling the managed identity creates the workload principal. The vault access p
 
 The selected template included **Get, List, Set, Delete, Recover, Backup, and Restore** for secrets. The visible key and certificate permissions were not selected. The [saved access-policy list](assets/screenshots/lab16-saved-access-policies.webp) also records the VM principal alongside the lab user.
 
-Those secret-management permissions are broader than this retrieval task requires. Reading a known secret requires Get; List supports discovery. A later deployment could narrow the assignment to the workload's actual operations. Microsoft recommends Azure RBAC for new vaults, where **Key Vault Secrets User** is the relevant read-secret role. This lab used the access-policy model, as captured above. See [access policies](https://learn.microsoft.com/en-us/azure/key-vault/general/assign-access-policy) and the [Key Vault RBAC guide](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide).
+Those secret-management permissions are broader than this retrieval task requires. Reading a known secret requires Get; List supports discovery. A later deployment could narrow the assignment to the workload's actual operations. Microsoft recommends Azure RBAC for new vaults, where **Key Vault Secrets User** is the relevant read-secret role. The lab configuration used an access policy. See [access policies](https://learn.microsoft.com/en-us/azure/key-vault/general/assign-access-policy) and the [Key Vault RBAC guide](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide).
 
 ### Token and retrieval commands
 
@@ -266,7 +266,7 @@ The reusable [PowerShell script](scripts/Get-ManagedIdentityKeyVaultSecret.ps1) 
 
 ### Result and troubleshooting
 
-The secret retrieval completed from inside `vmKeyVault` using its managed identity. The retained screenshots document the permission configuration; the final retrieval was completed without a separate screenshot.
+I retrieved the secret from inside `vmKeyVault` using its managed identity. I saved screenshots of the access policy but did not capture the final retrieval output.
 
 | Stage | What to check when it fails |
 | --- | --- |
@@ -299,7 +299,7 @@ I opened **ID Governance → Access reviews → New access review**, selected th
 
 ![Created access reviews with Not started status](assets/screenshots/lab25-access-review.webp)
 
-The new review appears alongside the guest review created in the governance exercises. Both were **Not started** at capture time. The work here establishes the review's scope, ownership, and schedule; it does not record completed reviewer decisions or removed membership.
+The new review appears alongside the guest review from the governance exercises. Both were **Not started** in the saved view. Their scope, reviewer, and schedule were configured; reviewer decisions and any resulting membership changes remained outstanding.
 
 ### Applying review decisions
 
@@ -307,7 +307,7 @@ A review needs to move through decisions, completion, and application of results
 
 The separate guest review from Lab 22 used a different arrangement: guest users across Microsoft 365 groups, group owners as reviewers, a three-day duration, automatic application of results, and removal when reviewers did not respond. Those settings should not be assumed for the annual internal review, which retained its exercise defaults.
 
-For ongoing administration, the reviewer, deadline, no-response behavior, and application setting need to work together. An annual schedule establishes responsibility, but the organization also needs a reviewer who can make the decision and a process that applies it. This complements the sign-in controls by reassessing whether the underlying access should continue.
+For ongoing administration, check the reviewer, deadline, no-response behavior, and application setting together. The reviewer needs to be able to make the decision, and the results need to reach the group membership. This gives the organization a scheduled way to reassess access as responsibilities change.
 
 ## 6. Control privileged role activation
 
@@ -333,7 +333,7 @@ From Miriam's account, I opened **PIM → My roles → Eligible assignments**, s
 
 ![Scheduled activation request for Miriam Graham](assets/screenshots/lab26-pim-activation-request.webp)
 
-The final notification records a **scheduled activation request** for Miriam and Compliance Administrator. It does not provide a separate approval result or active-role verification. The completed work is the eligible assignment, activation requirements, and submitted request.
+The final notification showed a **scheduled activation request** for Miriam and Compliance Administrator. I completed the eligibility assignment, role settings, and request submission; approval and active-role status remained unverified.
 
 ### Duration and approval
 
@@ -343,13 +343,13 @@ The final notification records a **scheduled activation request** for Miriam and
 | Maximum activation duration | The role policy's upper limit for one activation |
 | Requested duration | The time requested for the current task |
 
-An approver reviews a request when approval is required. An approved activation creates temporary active access, and deactivation removes that assignment. Application access may reflect a role change after its own refresh or cache behavior, so expiration should not be described as instantly closing every session. See Microsoft's [role activation](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-activate-role) and [role settings](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings) documentation.
+An approver reviews a request when approval is required. An approved activation creates temporary active access, and deactivation removes that assignment. Applications may continue to use cached role information until they refresh, so the end of an activation does not necessarily close an existing session immediately. See Microsoft's [role activation](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-activate-role) and [role settings](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings) documentation.
 
 The configured workflow gives the administrator a reason, duration, and approval decision to associate with additional authority. Eligibility alone does not make the role continuously active.
 
 ### Azure resource roles
 
-Lab 11 provided a useful comparison through PIM for Azure resources. The Cloud Slice environment already contained an active, permanent **API Management Service Contributor** assignment for `User1-68394559` at the lab resource scope. I inspected that assignment; it was not a temporary activation created by this project.
+In Lab 11, I inspected PIM for Azure resources. The Cloud Slice environment already contained an active, permanent **API Management Service Contributor** assignment for `User1-68394559` at the lab resource scope. This review covered the existing permanent assignment; I did not create a temporary activation for that role.
 
 | Attribute | Azure resource example | Entra role example |
 | --- | --- | --- |
@@ -364,7 +364,7 @@ The [supporting capture](assets/screenshots/lab11-azure-resource-role.webp) show
 
 The project covers access at several points in its lifecycle. The Sway test demonstrated that an authenticated user could still be denied a selected application. The Windows session established a working Entra login through an Azure role. The Key Vault workflow allowed a workload to retrieve a secret using its own identity. Access reviews added scheduled ownership checks, and PIM placed conditions around requests for administrative authority.
 
-The troubleshooting followed the same pattern across services: identify the account or principal, confirm the resource and scope, inspect the applicable permission, and test the resulting behavior. That approach was particularly useful when a network connection failed before authentication, a policy remained in Report-only, or a saved configuration represented a different stage from the captured result.
+Across the services, I checked the account or principal, resource, scope, and applicable permission before testing the behavior. Those checks helped distinguish a network connection failure from a login problem and a configured policy from an enforced access decision. They also kept the Sway cleanup state, scheduled reviews, and PIM request status clear in the results.
 
 ## Further reference
 

@@ -2,7 +2,7 @@
 
 [Return to the project walkthrough](../README.md)
 
-This reference preserves the supporting SC-300 work behind the main project: directory administration, external collaboration, hybrid identity, recovery, application permissions, governance, and monitoring. The [main walkthrough](../README.md) covers the six central workflows and their screenshots.
+This reference covers the supporting SC-300 work: directory administration, external collaboration, hybrid identity, recovery, application permissions, governance, and monitoring. The [main walkthrough](../README.md) follows the six central workflows and includes their screenshots.
 
 The account names and resource values below belong to the training environments. The Microsoft 365 tenant and the Azure resource labs used different directories and permissions. For another run, check the connected tenant, available license, and resource scope before reusing a configuration.
 
@@ -25,9 +25,9 @@ The account names and resource values below belong to the training environments.
 
 Lab 01 used Chris Green to examine the relationship between an account and administrative authority. Creating the user establishes an identity. Assigning **Application Administrator** adds the permissions associated with that directory role. Removing the role leaves the account in place while removing that source of administrative authority.
 
-The comparison follows a useful sequence: create the user, inspect the available application management actions, assign the role, start a fresh session, and compare the available actions again. A separate InPrivate session avoids confusing the administrator's existing session with the test user's permissions. If the generated initial password was not saved, reset it from an authorized account; recreating the user is unnecessary.
+To compare the permissions, create the user, inspect the available application management actions, assign the role, start a fresh session, and check the available actions again. Use a separate InPrivate session to keep the test user's permissions separate from the administrator's existing session. If the generated initial password was not saved, reset it from an authorized account; recreating the user is unnecessary.
 
-Two views answer different administrative questions:
+These views answer different administrative questions:
 
 | View | What it shows |
 | --- | --- |
@@ -69,7 +69,7 @@ Lab 02 changed the display name to **Contoso Marketing**, set a technical contac
 
 Changing the display name does not rename the domain or create a different tenant. The `onmicrosoft.com` flow redirected to the Microsoft 365 admin center. Microsoft manages that namespace; DNS ownership verification applies when adding a purchased custom domain. The exercise did not complete a purchased-domain setup. See [managing an onmicrosoft.com domain](https://learn.microsoft.com/en-us/microsoft-365/admin/setup/add-or-replace-your-onmicrosoftcom-domain) and [adding a custom domain](https://learn.microsoft.com/en-us/entra/fundamentals/add-custom-domain).
 
-The privacy configuration used **Allan Deyoung** as the contact and linked a sample organizational statement. The user-facing check was **My Account → Settings & Privacy → Privacy**. This verifies that the configured statement is accessible to the people expected to read it. See [organizational properties and privacy information](https://learn.microsoft.com/en-us/entra/fundamentals/properties-area).
+The privacy configuration used **Allan Deyoung** as the contact and linked a sample organizational statement. The user-facing check was **My Account → Settings & Privacy → Privacy**, where employees and guests should be able to open the configured statement. See [organizational properties and privacy information](https://learn.microsoft.com/en-us/entra/fundamentals/properties-area).
 
 ### Group membership and licensing
 
@@ -113,9 +113,9 @@ The lab selected the most restrictive guest directory visibility, allowed member
 
 Invitation, redemption, and authorization occur at different points. Creating an invitation can create a Guest object before the recipient accepts it. Redemption establishes the external identity's relationship with the tenant. Access to a resource still depends on the applicable assignment and policy.
 
-For bulk invitations, use the invitation template and preserve its headers and version row when present. The bulk user creation template serves a different operation. Enter individual addresses and the intended redirect URL, validate the file, submit the job, and review failures. Dummy addresses can demonstrate formatting but cannot establish delivery or redemption. [Bulk B2B invitations](https://learn.microsoft.com/en-us/entra/external-id/tutorial-bulk-invite) covers the CSV process.
+For bulk invitations, use the invitation template and preserve its headers and version row when present. The bulk user creation template serves a different operation. Enter individual addresses and the intended redirect URL, validate the file, submit the job, and review failures. Dummy addresses are useful for checking the format; delivery and redemption require a reachable recipient. [Bulk B2B invitations](https://learn.microsoft.com/en-us/entra/external-id/tutorial-bulk-invite) covers the CSV process.
 
-For Graph invitations, `User.Invite.All` is narrower than the lab's broader `User.ReadWrite.All`. The signed-in account must also be allowed to invite guests. `New-MgInvitation` creates the invitation; `SendInvitationMessage` determines whether Graph sends the email and defaults to false. An invitation object by itself does not establish that mail was delivered. See the [invitation API](https://learn.microsoft.com/en-us/graph/api/invitation-post?view=graph-rest-1.0) and [New-MgInvitation](https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.signins/new-mginvitation).
+For Graph invitations, `User.Invite.All` is narrower than the lab's broader `User.ReadWrite.All`. The signed-in account must also be allowed to invite guests. `New-MgInvitation` creates the invitation; `SendInvitationMessage` determines whether Graph sends the email and defaults to false. Check delivery separately from creation of the invitation object. See the [invitation API](https://learn.microsoft.com/en-us/graph/api/invitation-post?view=graph-rest-1.0) and [New-MgInvitation](https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.signins/new-mginvitation).
 
 ### Google federation
 
@@ -148,7 +148,7 @@ On the Windows device, inspect its registration state:
 dsregcmd /status
 ```
 
-For hybrid join, check both `DomainJoined` and `AzureAdJoined`, and compare the device ID with its directory record. A synchronized user does not establish that the authentication agent is healthy. A directory device record also does not establish Intune enrollment or compliance.
+For hybrid join, check both `DomainJoined` and `AzureAdJoined`, and compare the device ID with its directory record. Check authentication-agent health separately from user synchronization. Intune enrollment and compliance also need their own checks after directory registration.
 
 Modern Entra-joined and hybrid-joined Windows devices commonly use a Primary Refresh Token for SSO. Keep that mechanism distinct from the feature specifically named **Seamless SSO**. References: [pass-through authentication](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-pta), [Seamless SSO](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sso), and [interpreting device registration status](https://learn.microsoft.com/en-us/entra/identity/devices/troubleshoot-device-dsregcmd).
 
@@ -190,7 +190,7 @@ The administrator exclusion preserved management access in the exercise. A broad
 
 **Require risk remediation** adapts the response to the threat and authentication method. Password users can be required to complete MFA and a secure password change; passwordless users can have sessions revoked and be required to authenticate again. Selecting this control also adds an authentication-strength requirement and **Sign-in frequency → Every time**. Current prerequisites include Entra ID P2 or the relevant Entra Suite entitlement. See [risk policy configuration](https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-configure-risk-policies) and [risk policy behavior](https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-policies).
 
-A saved or enabled policy does not establish that an account was risky or remediated. For an actual event, correlate the detection, risk level, affected user, and Conditional Access result. The configuration describes the response; the sign-in and risk records establish what happened.
+To investigate an actual event, correlate the detection, risk level, affected user, and Conditional Access result. The policy describes the configured response. Sign-in and risk records show whether an account was flagged and what remediation took place.
 
 ### MFA registration policy
 
@@ -204,13 +204,13 @@ Registration does not itself require MFA for every application or sign-in. Micro
 
 Lab 17 used **Dropbox** to examine the app catalog and sanctioned or unsanctioned tags. The training portal placed the relevant discovery and catalog pages under newer **SaaS apps** labels. Searching for Dropbox directly resolved the navigation difference when the expected Cloud storage category was absent.
 
-An unsanctioned tag records an organization's decision about an app. Blocking depends on an enforcement integration. With the appropriate Defender for Endpoint integration and network protection, app domains can be distributed to managed endpoints for blocking. The tag alone does not establish that an unmanaged browser is blocked, and synchronization can take longer than the short delay in a lab guide.
+An unsanctioned tag records an organization's decision about an app. Blocking depends on an enforcement integration. With the appropriate Defender for Endpoint integration and network protection, app domains can be distributed to managed endpoints for blocking. Check the actual enforcement path before expecting the tag to block an unmanaged browser. Synchronization can also take longer than the short delay in a lab guide.
 
 References: [governing discovered apps](https://learn.microsoft.com/en-us/defender-cloud-apps/governance-discovery) and [endpoint enforcement integration](https://learn.microsoft.com/en-us/defender-cloud-apps/mde-govern).
 
 ### Access and session controls
 
-Lab 18 used the Conditional Access policy **Monitor Pradeep using Forms**, targeting Pradeep Gupta and Microsoft Forms with **Use Conditional Access App Control → Monitor only**. This routes the applicable session through the monitoring control. A monitoring notice does not establish that a download restriction was configured.
+Lab 18 used the Conditional Access policy **Monitor Pradeep using Forms**, targeting Pradeep Gupta and Microsoft Forms with **Use Conditional Access App Control → Monitor only**. This routes the applicable session through the monitoring control. Download restrictions need a separate configuration check; the monitoring notice alone does not confirm them.
 
 The Defender access policy **Monitor Microsoft Forms access** used the Forms application, the exercise's device filter, a **Test** action, and an alert destination. Its review path was the activity log filtered to Forms. The relevant record should identify the user, app, time, and matching policy.
 
@@ -276,11 +276,11 @@ Lab 22 used the **Marketing** catalog to organize departmental resources. The gu
 
 A catalog can be staged disabled and enabled when ready. Adding resources to it does not grant all marketing users access. Adding a catalog owner delegates management responsibility rather than membership in every contained resource. See [catalog creation and management](https://learn.microsoft.com/en-us/entra/id-governance/entitlement-management-catalog-create).
 
-Lab 22 also configured guest reviews across Microsoft 365 groups: guest-only scope, group owners as reviewers, three-day duration, automatic application of results, and removal when reviewers did not respond. This differs from the annual internal **Sales and Marketing** review in the main walkthrough. The captured reviews were **Not started**; their creation did not yet establish completed decisions or revoked access. A no-response removal rule makes reviewer availability and the deadline consequential.
+Lab 22 also configured guest reviews across Microsoft 365 groups: guest-only scope, group owners as reviewers, three-day duration, automatic application of results, and removal when reviewers did not respond. This differs from the annual internal **Sales and Marketing** review in the main walkthrough. The reviews were **Not started** in the saved view, with reviewer decisions and any resulting access removal still pending. A no-response removal rule makes reviewer availability and the deadline consequential.
 
 ### Terms of use: reference for Lab 23
 
-Lab 23 was set aside. This section preserves the workflow for a future run rather than recording a completed acceptance test.
+Lab 23 was set aside. The workflow below is a reference for a future run; the acceptance test remains incomplete.
 
 The exercise specifies an English PDF titled **Contoso Terms of Use**, an internal name of **Testing terms of use**, required expansion of the document, and per-device consent off. The **Enforce ToU** Conditional Access policy targets Adele Vance and all resources, requiring acceptance through a grant control.
 
@@ -304,13 +304,13 @@ Lab 27 connected identity administration to security monitoring. Log Analytics p
 
 `SigninLogs` contains interactive sign-in records, while `AuditLogs` records directory activity such as user, group, and application changes. Installing the Entra solution in Content hub is one setup step. Connector permissions, diagnostic settings, selected log categories, and actual ingestion must also be in place.
 
-The Cloud Slice restricted connector configuration, so this exercise stopped short of a verified log ingestion and query result. For another run, first check that the expected table contains recent records. A missing table, ingestion delay, time range, or filter can explain an empty query. An empty result alone does not establish that no suspicious activity occurred. See the [Entra connector and supported tables](https://learn.microsoft.com/en-us/azure/sentinel/connect-azure-active-directory).
+The Cloud Slice restricted connector configuration, so I could not verify log ingestion or query results. For another run, first check that the expected table contains recent records. A missing table, ingestion delay, time range, or filter can explain an empty query. Investigate those possibilities before interpreting an empty result as an absence of suspicious activity. See the [Entra connector and supported tables](https://learn.microsoft.com/en-us/azure/sentinel/connect-azure-active-directory).
 
 ### Identity Secure Score
 
 Lab 28 selected the user-risk recommendation and drafted **User risk protection policy** for medium and high user risk, excluding the lab administrator. The configuration used risk remediation and a phishing-resistant authentication strength in **Report-only** mode.
 
-Report-only evaluates the policy without enforcing its access decision. This work therefore records a proposed control and its evaluation configuration, not completed enforcement or a measured reduction in account compromise.
+Report-only evaluates the policy without enforcing its access decision. The policy remained in that mode; enforcement and any reduction in account compromise were not established in this exercise.
 
 The review process is to understand the recommendation, identify the affected users, configure the intended control, validate its effect, and review the recommendation after processing. The score updates periodically and may lag configuration changes. A useful operational record describes the control and resulting behavior alongside the score. See [Identity Secure Score](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-identity-secure-score).
 
