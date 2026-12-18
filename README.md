@@ -4,7 +4,7 @@
 
 # Microsoft Entra ID: Identity & Access Management
 
-V1 | 2026-12-17
+MSSA SC-300 labs | December 2026
 
 ## Background
 
@@ -12,7 +12,7 @@ Employees need access to business applications, administrators need permission t
 
 I worked through those access decisions in the Contoso Marketing training environment and separate Azure resource labs. I configured targeted authentication and application policies, signed in to a Windows VM with an Entra account, retrieved a Key Vault secret through a VM's managed identity, and configured access reviews and privileged role activation.
 
-The six workflows below form the main project. The [technical reference](docs/technical-reference.md) covers the related directory, guest access, hybrid identity, application permissions, and governance work in more detail. The labs ran in separate environments, each with its own accounts and resource names.
+The six documented workflows are supported by a separate [SC-300 technical study guide](docs/technical-reference.md) covering directory administration, guest access, hybrid identity, application permissions, and governance. The labs used separate environments with different accounts and resource names.
 
 ## Project overview
 
