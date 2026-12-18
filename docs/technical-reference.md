@@ -1,12 +1,12 @@
-# Identity and Access Technical Reference
+# SC-300 Technical Study Guide: Identity and Access Management
 
-[Return to the project walkthrough](../README.md)
+[Back to the main Entra ID project](../README.md)
 
 This reference covers the supporting SC-300 work: directory administration, external collaboration, hybrid identity, recovery, application permissions, governance, and monitoring. The [main walkthrough](../README.md) follows the six central workflows and includes their screenshots.
 
 The account names and resource values below belong to the training environments. The Microsoft 365 tenant and the Azure resource labs used different directories and permissions. For another run, check the connected tenant, available license, and resource scope before reusing a configuration.
 
-## Contents
+## Study topics
 
 1. [Directory administration](#1-directory-administration)
 2. [External identities](#2-external-identities)

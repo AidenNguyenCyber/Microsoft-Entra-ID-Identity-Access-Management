@@ -1,6 +1,6 @@
-# Screenshot index
+# Entra ID lab screenshots and evidence
 
-[Return to the project](../README.md)
+[Back to the main Entra ID project](../README.md)
 
 The walkthrough uses nine figures. The original captures are retained without changing their contents; filenames identify the lab and the result or setting shown.
 
@@ -18,7 +18,7 @@ The walkthrough uses nine figures. The original captures are retained without ch
 | 8 | 26 | [PIM role settings](../assets/screenshots/lab26-pim-role-settings.webp) | Eight-hour maximum, MFA, justification, approval, and MOD Administrator selected as approver. |
 | 9 | 26 | [PIM activation request](../assets/screenshots/lab26-pim-activation-request.webp) | Scheduled activation request for Miriam Graham and Compliance Administrator. |
 
-## Additional captures
+## Supporting screenshots
 
 | Lab | Capture | Context |
 | --- | --- | --- |
